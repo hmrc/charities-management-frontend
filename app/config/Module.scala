@@ -46,12 +46,6 @@ class Module extends AppModule:
     Seq(
       bind[Clock].toInstance(Clock.systemDefaultZone),
       bind[BaseAuthorisedAction]
-        .qualifiedWith(Names.named("orgAuth"))
-        .to[OrgClaimsAuthorisedAction],
-      bind[BaseAuthorisedAction]
-        .qualifiedWith(Names.named("agentAuth"))
-        .to[AgentClaimsAuthorisedAction],
-      bind[BaseAuthorisedAction]
         .qualifiedWith(Names.named("identifyAuth"))
         .to[IdentifyClaimsAuthAction],
       bind[HttpClientV2]
