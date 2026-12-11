@@ -45,9 +45,6 @@ trait BaseAuthorisedAction
   private def hc(implicit req: Request[?]): HeaderCarrier =
     HeaderCarrierConverter.fromRequestAndSession(req, req.session)
 
-  protected def accessDenied: Future[Result] =
-    Future.successful(Results.Redirect(controllers.routes.AccessDeniedController.onPageLoad))
-
   protected def authorisedBlock[A](request: Request[A])(f: (Option[AffinityGroup], Enrolments) => Future[Result]): Future[Result] = {
     given HeaderCarrier = hc(request)
 
@@ -60,64 +57,6 @@ trait BaseAuthorisedAction
         Redirect(config.loginUrl, Map("continue" -> Seq(config.loginContinueUrl)))
       }
   }
-}
-
-@Singleton
-@Named("agentAuth")
-class AgentClaimsAuthorisedAction @Inject() (
-  override val authConnector: AuthConnector,
-  override val config: AppConfig,
-  override val parser: BodyParsers.Default
-)(implicit override val executionContext: ExecutionContext)
-    extends BaseAuthorisedAction {
-
-  override def invokeBlock[A](
-    request: Request[A],
-    block: AuthorisedRequest[A] => Future[Result]
-  ): Future[Result] =
-    authorisedBlock(request) { (affinityGroup, enrolments) =>
-      affinityGroup match
-        case Some(AffinityGroup.Agent) =>
-          BaseAuthorisedAction
-            .agentEnrolmentId(enrolments)
-            .fold {
-              logger.warn("Agent has no HMRC-CHAR-AGENT enrolment, denying access")
-              accessDenied
-            }(agentId => block(AuthorisedRequest(request, CharityUser(UserType.Agent, Some(agentId)))))
-
-        case _ =>
-          logger.warn(s"Non-agent affinity group (${affinityGroup.getOrElse("none")}) not permitted, denying access")
-          accessDenied
-    }
-}
-
-@Singleton
-@Named("orgAuth")
-class OrgClaimsAuthorisedAction @Inject() (
-  override val authConnector: AuthConnector,
-  override val config: AppConfig,
-  override val parser: BodyParsers.Default
-)(implicit override val executionContext: ExecutionContext)
-    extends BaseAuthorisedAction {
-
-  override def invokeBlock[A](
-    request: Request[A],
-    block: AuthorisedRequest[A] => Future[Result]
-  ): Future[Result] =
-    authorisedBlock(request) { (affinityGroup, enrolments) =>
-      affinityGroup match
-        case Some(AffinityGroup.Organisation) =>
-          BaseAuthorisedAction
-            .orgEnrolmentId(enrolments)
-            .fold {
-              logger.warn("Organisation has no HMRC-CHAR-ORG enrolment, denying access")
-              accessDenied
-            }(orgId => block(AuthorisedRequest(request, CharityUser(UserType.Organisation, Some(orgId)))))
-
-        case _ =>
-          logger.warn(s"Non-organisation affinity group (${affinityGroup.getOrElse("none")}) not permitted, denying access")
-          accessDenied
-    }
 }
 
 @Singleton

@@ -41,16 +41,6 @@ object Constants {
 
     inline val widthContainerCssClass = "govuk-width-container"
 
-    inline val cardCssClass          = "card"
-    inline val cardClickableCssClass = "card--clickable"
-    inline val cardHeadingCssClass   = "card__heading"
-    inline val cardLinkCssClass      = "card__link"
-    inline val cardLinkBlockCssClass = "card__link--block"
-    inline val cardDescription       = "card__description"
-
-    inline val cardGroupCssClass     = "card-group"
-    inline val cardGroupItemCssClass = "card-group__item"
-
     inline val charityNameCaptionCssClass = "charity-name-caption"
 
     inline val captionLCssClass = "govuk-caption-l"
